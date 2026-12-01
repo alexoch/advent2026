@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Різдвяний Адвент</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="sky">
+    <div class="stars"></div>
+
+    <header class="site-header">
+      <h1>🎄 Наш Різдвяний Адвент</h1>
+      <p class="subtitle">31 вікно. 31 історія. Одна магія щодня.</p>
+    </header>
+
+    <main class="house-wrap">
+      <div class="house">
+        <div class="roof"></div>
+        <div class="sign">HOLIDAY HOUSE</div>
+        <div class="windows-grid" id="windowsGrid"></div>
+      </div>
+      <div class="snow-ground"></div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <button class="modal-close" id="modalClose" aria-label="Закрити">✕</button>
+
+      <div class="box-stage" id="boxStage">
+        <div class="sparkles"></div>
+        <div class="box" id="giftBox">
+          <div class="box-lid"></div>
+          <div class="box-body"></div>
+          <div class="box-ribbon-v"></div>
+          <div class="box-ribbon-h"></div>
+        </div>
+        <p class="hint" id="boxHint">Натисни на скриньку, щоб відкрити</p>
+      </div>
+
+      <div class="reveal" id="revealStage" hidden>
+        <div class="gift-icon" id="giftIcon"></div>
+        <h2 id="giftTitle"></h2>
+        <p class="gift-sub" id="giftSub"></p>
+        <div class="story" id="giftStory"></div>
+        <button class="accept-btn" id="acceptBtn">Прийняти 🎁</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="days.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
