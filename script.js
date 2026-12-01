@@ -26,35 +26,70 @@ function getUnlockedCount() {
   return 0;
 }
 
+// Розкладка фасаду: які номери днів де стоять.
+// Ліва і права вежі - вузькі колони по 5 вікон. Центральна частина - 4x4 вікна
+// зверху, і ряд першого поверху з дверима знизу.
+const TOWER_LEFT_DAYS = [1, 7, 13, 19, 25];
+const TOWER_RIGHT_DAYS = [6, 12, 18, 24, 31];
+const CORE_UPPER_DAYS = [2, 3, 4, 5, 8, 9, 10, 11, 14, 15, 16, 17, 20, 21, 22, 23];
+const CORE_GROUND_DAYS = [26, 27, 28, 29, 30];
+
+function createWindowButton(day, unlockedCount, opened) {
+  const btn = document.createElement("button");
+  btn.className = "window";
+  btn.dataset.day = day;
+  btn.innerHTML = `<span class="num">${day}</span>`;
+  btn.setAttribute("aria-label", `День ${day}`);
+
+  const isUnlocked = day <= unlockedCount;
+  const isOpened = opened.includes(day);
+
+  if (isOpened) {
+    btn.classList.add("opened");
+  } else if (isUnlocked) {
+    btn.classList.add("unlocked");
+  } else {
+    btn.classList.add("locked");
+    btn.disabled = true;
+  }
+
+  if (isUnlocked) {
+    btn.addEventListener("click", () => openDay(day));
+  }
+
+  return btn;
+}
+
 function buildWindows() {
-  const grid = document.getElementById("windowsGrid");
   const unlockedCount = getUnlockedCount();
   const opened = getOpenedDays();
 
-  for (let day = 1; day <= TOTAL_WINDOWS; day++) {
-    const btn = document.createElement("button");
-    btn.className = "window";
-    btn.textContent = day;
-    btn.setAttribute("aria-label", `День ${day}`);
+  const towerLeft = document.getElementById("towerLeftWindows");
+  const towerRight = document.getElementById("towerRightWindows");
+  const coreUpper = document.getElementById("coreUpperWindows");
+  const coreGround = document.getElementById("coreGroundRow");
 
-    const isUnlocked = day <= unlockedCount;
-    const isOpened = opened.includes(day);
+  TOWER_LEFT_DAYS.forEach((day) =>
+    towerLeft.appendChild(createWindowButton(day, unlockedCount, opened))
+  );
+  TOWER_RIGHT_DAYS.forEach((day) =>
+    towerRight.appendChild(createWindowButton(day, unlockedCount, opened))
+  );
+  CORE_UPPER_DAYS.forEach((day) =>
+    coreUpper.appendChild(createWindowButton(day, unlockedCount, opened))
+  );
 
-    if (isOpened) {
-      btn.classList.add("opened");
-    } else if (isUnlocked) {
-      btn.classList.add("unlocked");
-    } else {
-      btn.classList.add("locked");
-      btn.disabled = true;
-    }
-
-    if (isUnlocked) {
-      btn.addEventListener("click", () => openDay(day));
-    }
-
-    grid.appendChild(btn);
-  }
+  // Перший поверх: кілька вікон, потім двері по центру, потім решта вікон.
+  const [d1, d2, d3, d4, d5] = CORE_GROUND_DAYS;
+  [d1, d2, d3].forEach((day) =>
+    coreGround.appendChild(createWindowButton(day, unlockedCount, opened))
+  );
+  const door = document.createElement("div");
+  door.className = "door";
+  coreGround.appendChild(door);
+  [d4, d5].forEach((day) =>
+    coreGround.appendChild(createWindowButton(day, unlockedCount, opened))
+  );
 }
 
 // --- Модалка ---
@@ -125,7 +160,7 @@ acceptBtn.addEventListener("click", () => {
     const data = ADVENT_DAYS_BY_NUMBER[currentDay];
     if (data) {
       markDayOpened(currentDay);
-      const windowBtn = document.querySelectorAll(".window")[currentDay - 1];
+      const windowBtn = document.querySelector(`.window[data-day="${currentDay}"]`);
       if (windowBtn) {
         windowBtn.classList.remove("unlocked");
         windowBtn.classList.add("opened");
